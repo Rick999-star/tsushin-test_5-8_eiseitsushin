@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>練習問題 (30問) | 衛星通信 学習サイト</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        /* 解答・解説エリアのトランジション */
+        .rationale {
+            transition: all 0.3s ease-in-out;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl">
+        <header class="text-center mb-10">
+            <h1 class="text-3xl font-bold text-blue-800">練習問題 (30問)</h1>
+            <p class="text-gray-600 mt-2">各問題の「解答・解説を表示」ボタンで答えと解説を確認できます。</p>
+        </header>
+
+        <!-- 問題リストがここに挿入されます -->
+        <main id="question-list" class="space-y-6">
+            <!-- JSによって問題が挿入される -->
+        </main>
+
+        <footer class="text-center mt-12">
+            <a href="index.html" class="text-blue-600 hover:underline">&laquo; トップページに戻る</a>
+        </footer>
+    </div>
+
+    <script>
+        // 練習問題データ (提供されたJSONデータを元にしています)
+        const practiceQuestions = [
+            {
+                "questionNumber": 1,
+                "question": "静止衛星が、地上から見ると常に同じ場所に止まっているように見える理由として、最も適当なものはどれですか？",
+                "answerOptions": [
+                    {"text": "地球の引力と遠心力が釣り合っているから。", "rationale": "これは軌道を維持する理由ですが、「止まって見える」直接の理由ではありません。", "isCorrect": false},
+                    {"text": "赤道上空の特定の高度で、地球の自転と同じ周期（約24時間）で周回しているから。", "rationale": "地球の自転と同じ角速度で周回するため、地上からは静止しているように見えます。", "isCorrect": true},
+                    {"text": "高度が高すぎて、人間の目では動きが認識できないから。", "rationale": "動きが認識できないからではなく、実際に相対的な位置が変わらないためです。", "isCorrect": false},
+                    {"text": "常に強力な電波で地上局と位置を補正しあっているから。", "rationale": "位置制御は行いますが、それが「止まって見える」基本的な原理ではありません。", "isCorrect": false}
+                ],
+                "hint": "静止衛星の「静止」とは、何と動きを同期させているからでしょうか。"
+            },
+            {
+                "questionNumber": 2,
+                "question": "静止衛星の軌道がある赤道上空の高度として、正しいものはどれですか？",
+                "answerOptions": [
+                    {"text": "およそ 3,600 km", "rationale": "これは低軌道（LEO）や中軌道（MEO）の範囲です。", "isCorrect": false},
+                    {"text": "およそ 36,000 km", "rationale": "この高度で、衛星の公転周期が地球の自転周期（約24時間）と一致します。", "isCorrect": true},
+                    {"text": "およそ 360,000 km", "rationale": "これは月（約38万km）に近い距離であり、静止軌道よりずっと遠いです。", "isCorrect": false},
+                    {"text": "およそ 36 km", "rationale": "これは大気圏内（成層圏）であり、衛星の軌道高度ではありません。", "isCorrect": false}
+                ],
+                "hint": "資料に記載されている静止軌道の高さを思い出してください。"
+            },
+            {
+                "questionNumber": 3,
+                "question": "地球局から衛星へ向かう通信回線のことを [____] と呼びます。",
+                "answerOptions": [
+                    {"text": "ダウンリンク", "rationale": "ダウンリンクは、衛星から地球局へ向かう通信回線です。", "isCorrect": false},
+                    {"text": "トランスポンダ", "rationale": "トランスポンダは、衛星に搭載される中継器の名称です。", "isCorrect": false},
+                    {"text": "アップリンク", "rationale": "「Up（上へ）」と覚えると分かりやすく、地球から衛星へ向かう通信を指します。", "isCorrect": true},
+                    {"text": "多元接続", "rationale": "多元接続は、1つの回線を複数ユーザーで共有する技術の総称です。", "isCorrect": false}
+                ],
+                "hint": "「上り」の通信を意味する英語を考えてみましょう。"
+            },
+            {
+                "questionNumber": 4,
+                "question": "衛星から地球局へ向かう通信回線のことを [____] と呼びます。",
+                "answerOptions": [
+                    {"text": "アップリンク", "rationale": "アップリンクは、地球局から衛星へ向かう通信回線です。", "isCorrect": false},
+                    {"text": "ダウンリンク", "rationale": "「Down（下へ）」と覚えると分かりやすく、衛星から地球へ向かう通信を指します。", "isCorrect": true},
+                    {"text": "サイドリンク", "rationale": "サイドリンクは一般的に端末間通信などで使われる用語で、衛星通信の基本用語ではありません。", "isCorrect": false},
+                    {"text": "クロスリンク", "rationale": "クロスリンクは、衛星間（衛星同士）の通信を指すことが多いです。", "isCorrect": false}
+                ],
+                "hint": "「下り」の通信を意味する英語を考えてみましょう。"
+            },
+            {
+                "questionNumber": 5,
+                "question": "静止衛星通信におけるアップリンクとダウンリンクの周波数に関する記述として、一般的なものはどれですか？",
+                "answerOptions": [
+                    {"text": "アップリンクの周波数は、ダウンリンクの周波数よりも低く設定される。", "rationale": "逆です。一般的にアップリンクの方が高い周波数が使われます。", "isCorrect": false},
+                    {"text": "アップリンクの周波数は、ダウンリンクの周波数よりも高く設定される。", "rationale": "衛星局（トランスポンダ）は電力が限られるため、電波が減衰しにくい（より遠くまで届きやすい）低い周波数で送信（ダウンリンク）する方が効率的です。", "isCorrect": true},
+                    {"text": "アップリンクとダウンリンクは、混信を防ぐために全く同じ周波数を使用する。", "rationale": "同じ周波数を使うと、送信と受信が互いに干渉してしまうため、異なる周波数を使います。", "isCorrect": false},
+                    {"text": "周波数の高低は通信内容によって決まり、アップリンクとダウンリンクに関連性はない。", "rationale": "電力効率や電波の特性を考慮して、アップリンクとダウンリンクの周波数には明確な関係性を持たせています。", "isCorrect": false}
+                ],
+                "hint": "衛星は電力（バッテリーや太陽電池）が限られています。電力が限られた衛星から地上へ電波を送る（ダウンリンク）場合、どのような周波数が効率的でしょうか。"
+            },
+            {
+                "questionNumber": 6,
+                "question": "衛星に搭載され、地球局からの電波を受け、周波数を変換して増幅し、再び地球局に送り返す中継器の名称は何ですか？",
+                "answerOptions": [
+                    {"text": "トランスポンダ", "rationale": "トランスポンダ（Transponder）は、Transmitter（送信機）とResponder（応答機）を組み合わせた造語で、中継器の役割を果たします。", "isCorrect": true},
+                    {"text": "太陽電池パネル", "rationale": "太陽電池パネルは、衛星の電源を供給する装置です。", "isCorrect": false},
+                    {"text": "アンテナ", "rationale": "アンテナは電波を送受信する部分ですが、周波数変換や増幅の機能は含みません。", "isCorrect": false},
+                    {"text": "端局装置", "rationale": "端局装置は、一般に地上局側に設置される通信端末装置を指します。", "isCorrect": false}
+                ],
+                "hint": "資料の中で、ETCの例えでも説明されていた装置です。"
+            },
+            {
+                "questionNumber": 7,
+                "question": "1つのトランスポンダや回線を、複数の地球局（ユーザー）で同時に利用（共有）する技術の総称を何と呼びますか？",
+                "answerOptions": [
+                    {"text": "周波数変換", "rationale": "周波数変換はトランスポンダの機能の一つですが、回線を共有する技術そのものではありません。", "isCorrect": false},
+                    {"text": "多元接続 (Multiple Access)", "rationale": "「多」くの「元（ユーザー）」が「接続」する技術、という意味です。FDMA, TDMA, CDMAなどがこれに含まれます。", "isCorrect": true},
+                    {"text": "スペクトル拡散", "rationale": "スペクトル拡散はCDMAで使われる技術要素の一つですが、多元接続全体の総称ではありません。", "isCorrect": false},
+                    {"text": "アップリンク", "rationale": "アップリンクは地球から衛星への通信経路を指す言葉です。", "isCorrect": false}
+                ],
+                "hint": "「みんなでうまく使うためのルール」として説明されていました。"
+            },
+            {
+                "questionNumber": 8,
+                "question": "多元接続方式のうち、電波の「周波数」をユーザーごとに分割して割り当てる方式は何ですか？",
+                "answerOptions": [
+                    {"text": "FDMA (周波数分割多元接続)", "rationale": "Frequency（周波数） Division（分割） Multiple Access（多元接続）の略です。", "isCorrect": true},
+                    {"text": "TDMA (時分割多元接続)", "rationale": "TDMAはTime（時間）で分割する方式です。", "isCorrect": false},
+                    {"text": "CDMA (符号分割多元接続)", "rationale": "CDMAはCode（符号）で分割（区別）する方式です。", "isCorrect": false},
+                    {"text": "PDCA (計画実行評価改善)", "rationale": "これは品質管理などのマネジメントサイクルを指す用語です。", "isCorrect": false}
+                ],
+                "hint": "「ラジオのチャンネル」の例えで説明されていた方式です。"
+            },
+            {
+                "questionNumber": 9,
+                "question": "多元接続方式のうち、同じ周波数を使い、ユーザーごとに「時間」を区切って順番に通信する方式は何ですか？",
+                "answerOptions": [
+                    {"text": "FDMA (周波数分割多元接続)", "rationale": "FDMAはFrequency（周波数）で分割する方式です。", "isCorrect": false},
+                    {"text": "TDMA (時分割多元接続)", "rationale": "Time（時間） Division（分割） Multiple Access（多元接続）の略です。", "isCorrect": true},
+                    {"text": "CDMA (符号分割多元接続)", "rationale": "CDMAはCode（符号）で分割（区別）する方式です。", "isCorrect": false},
+                    {"text": "AM/FM (振幅変調/周波数変調)", "rationale": "これらは電波に情報を乗せる「変調方式」であり、多元接続方式ではありません。", "isCorrect": false}
+                ],
+                "hint": "「1本のマイクを順番に使う」例えで説明されていた方式です。"
+            },
+            {
+                "questionNumber": 10,
+                "question": "多元接続方式のうち、同じ周波数・同じ時間を使いながら、ユーザーごとに異なる「符号（コード）」を使って信号を区別する方式は何ですか？",
+                "answerOptions": [
+                    {"text": "FDMA (周波数分割多元接続)", "rationale": "FDMAはFrequency（周波数）で分割する方式です。", "isCorrect": false},
+                    {"text": "TDMA (時分割多元接続)", "rationale": "TDMAはTime（時間）で分割する方式です。", "isCorrect": false},
+                    {"text": "CDMA (符号分割多元接続)", "rationale": "Code（符号） Division（分割） Multiple Access（多元接続）の略です。", "isCorrect": true},
+                    {"text": "HTTP (ハイパーテキスト転送プロトコル)", "rationale": "これはWebサイトを閲覧する際などに使われる通信規約（プロトコル）です。", "isCorrect": false}
+                ],
+                "hint": "「騒がしい教室で、異なる言語（符号）で聞き分ける」例えで説明されていた方式です。"
+            },
+            {
+                "questionNumber": 11,
+                "question": "静止軌道上に最低何機の衛星を配置すれば、北極・南極付近を除く地球上の大部分をカバーする世界的な通信網を構築できるとされていますか？",
+                "answerOptions": [
+                    {"text": "1機", "rationale": "1機では地球の約3分の1しかカバーできません。", "isCorrect": false},
+                    {"text": "3機", "rationale": "静止衛星を約120度ずつ離して3機配置することで、極地域を除くほぼ全地球をカバーできます。", "isCorrect": true},
+                    {"text": "10機", "rationale": "3機で大部分をカバーできるため、10機は（特定の目的を除き）全球カバーには多すぎます。", "isCorrect": false},
+                    {"text": "100機", "rationale": "これは低軌道衛星コンステレーション（例：スターリンクなど）で必要な衛星数に近い考え方です。", "isCorrect": false}
+                ],
+                "hint": "資料の【No. 19】の(4)や、【No. 5】の(2)の記述を思い出してください。"
+            },
+            {
+                "questionNumber": 12,
+                "question": "静止衛星通信の特徴として、適当なものはどれですか？",
+                "answerOptions": [
+                    {"text": "衛星が常に動いているため、地上アンテナは常に衛星を追尾し続ける必要がある。", "rationale": "「静止」衛星なので、地上からは止まって見えます。そのためアンテナを固定できます（厳密な追尾が不要）。", "isCorrect": false},
+                    {"text": "都市部でしか利用できず、山間部や離島では利用できない。", "rationale": "逆です。衛星が見通せる場所であれば、地上インフラが整っていない山間部や離島でも通信可能です。", "isCorrect": false},
+                    {"text": "衛星までの距離が非常に遠いため、通信に遅延が発生しやすい。", "rationale": "高度約36,000kmまでの往復（約72,000km）を電波（光速）が進むため、必ず遅延（片道約0.12秒、往復約0.24秒）が発生します。", "isCorrect": true},
+                    {"text": "北極や南極付近の地域で、最も安定した通信を提供できる。", "rationale": "静止衛星は赤道上空にあるため、緯度が高い極地域では衛星が地平線近くに見え、通信が困難または不可能です。", "isCorrect": false}
+                ],
+                "hint": "静止衛星は地上から非常に「遠い」位置にあります。この「距離」が通信に与える影響を考えてみましょう。"
+            },
+            {
+                "questionNumber": 13,
+                "question": "静止衛星の公転周期（軌道を1周する時間）はどれですか？",
+                "answerOptions": [
+                    {"text": "約90分", "rationale": "これは国際宇宙ステーション（ISS）などの「低軌道」の衛星の周期です。", "isCorrect": false},
+                    {"text": "約12時間", "rationale": "これは中軌道衛星（GPS衛星など）の周期です。資料の【No. 5】の(1)の選択肢と混同しないように注意。", "isCorrect": false},
+                    {"text": "約24時間", "rationale": "地球の自転周期と同期しているため、約24時間（正確には約23時間56分）です。", "isCorrect": true},
+                    {"text": "約27.3日", "rationale": "これは月の公転周期です。", "isCorrect": false}
+                ],
+                "hint": "地上から「静止」して見えるためには、地球のどの動きと同期する必要があるかを考えてください。"
+            },
+            {
+                "questionNumber": 14,
+                "question": "「電波の窓」と呼ばれる周波数帯（1GHz〜10GHz）が宇宙通信で使われやすい理由として、適当なものはどれですか？",
+                "answerOptions": [
+                    {"text": "電波の速度がこの周波数帯だけ最も速くなるから。", "rationale": "電波の速度（光速）は周波数によって変わりません。", "isCorrect": false},
+                    {"text": "大気による減衰が少なく、かつ宇宙からの雑音も低いため。", "rationale": "これより低い周波数は電離層で反射され、高い周波数は雨などで減衰しやすいため、この帯域が「窓」のように宇宙と通信しやすいとされています。", "isCorrect": true},
+                    {"text": "この周波数帯しか人工的に作り出すことができないから。", "rationale": "これより高い周波数も低い周波数も、人工的に利用されています。", "isCorrect": false},
+                    {"text": "人体への影響が全くないことが保証されている唯一の周波数帯だから。", "rationale": "安全基準はありますが、この周波数帯だけが特別に無害というわけではありません。", "isCorrect": false}
+                ],
+                "hint": "なぜ「窓」と呼ばれるのか、何（障害物）を通り抜けやすいのかを考えてみましょう。"
+            },
+            {
+                "questionNumber": 15,
+                "question": "静止衛星通信は、1GHz〜10GHzの「電波の窓」と呼ばれる周波数帯しか利用できない。",
+                "answerOptions": [
+                    {"text": "正しい", "rationale": "この記述は誤りです。電波の窓は利用しやすいですが、現代の衛星通信はより高い周波数帯（Ku帯、Ka帯など、10GHz以上）も多く利用しています。", "isCorrect": false},
+                    {"text": "間違い", "rationale": "資料にも「10GHz 以上の周波数を用いることが多い」とあるように、電波の窓以外の周波数帯、特により高い周波数帯も活用されています。", "isCorrect": true}
+                ],
+                "hint": "資料の【No. 5】の(3)の解説を思い出してください。"
+            },
+            {
+                "questionNumber": 16,
+                "question": "TDMA (時分割多元接続) の説明として、正しいものはどれですか？",
+                "answerOptions": [
+                    {"text": "各ユーザーに異なる周波数を割り当てる。", "rationale": "これはFDMA（周波数分割多元接続）の説明です。", "isCorrect": false},
+                    {"text": "各ユーザーに異なる符号を割り当てる。", "rationale": "これはCDMA（符号分割多元接続）の説明です。", "isCorrect": false},
+                    {"text": "各ユーザーに異なる時間（タイムスロット）を割り当てる。", "rationale": "TDMAはTime（時間）で通信を分割し、順番に利用します。", "isCorrect": true},
+                    {"text": "各ユーザーに異なるアンテナを割り当てる。", "rationale": "アンテナを割り当てるという方式は、これらの多元接続の分類とは異なります。", "isCorrect": false}
+                ],
+                "hint": "TDMAの「T」は何の略だったか思い出してみましょう。"
+            },
+            {
+                "questionNumber": 17,
+                "question": "FDMA (周波数分割多元接続) に関する説明として、正しいものはどれですか？",
+                "answerOptions": [
+                    {"text": "デジタル通信に適しており、携帯電話の初期世代でよく使われた。", "rationale": "これはTDMA（時分割多元接続）の特徴です。", "isCorrect": false},
+                    {"text": "アナログ通信時代に使われていた方式で、ラジオのチャンネルのように周波数で分ける。", "rationale": "FDMAはFrequency（周波数）で分割する、古くからあるシンプルな方式です。", "isCorrect": true},
+                    {"text": "セキュリティが高く、現代の携帯電話（4G, 5G）でも基本的な考え方が使われている。", "rationale": "これはCDMA（符号分割多元接続）やOFDMAの特徴です。", "isCorrect": false},
+                    {"text": "1本の搬送波周波数を複数のユーザーが時間で区切って共有する。", "rationale": "これはTDMA（時分割多元接続）の説明です。", "isCorrect": false}
+                ],
+                "hint": "FDMAの「F」は何の略だったか思い出してみましょう。"
+            },
+            {
+                "questionNumber": 18,
+                "question": "CDMA (符号分割多元接続) の最大の特徴として、正しいものはどれですか？",
+                "answerOptions": [
+                    {"text": "各ユーザーが異なる周波数帯を占有して通信する。", "rationale": "これはFDMAの説明です。", "isCorrect": false},
+                    {"text": "各ユーザーが時間を区切って順番に通信する。", "rationale": "これはTDMAの説明です。", "isCorrect": false},
+                    {"text": "各ユーザーが同じ周波数・同じ時間で、異なる符号（コード）を用いて通信を区別する。", "rationale": "CDMAはCode（符号）を用いることで、同じ周波数・時間を共有しながら混信せずに通信できます。", "isCorrect": true},
+                    {"text": "アナログ通信専用の方式であり、デジタル通信には使えない。", "rationale": "CDMAはデジタル通信技術であり、符号処理によって高い効率と秘匿性を実現します。", "isCorrect": false}
+                ],
+                "hint": "CDMAの「C」は何の略だったか思い出してみましょう。"
+            },
+            {
+                "questionNumber": 19,
+                "question": "衛星通信において、山間部や離島などでも通信が可能である理由は何ですか？",
+                "answerOptions": [
+                    {"text": "山間部や離島にだけ特殊な電波が届くようになっているから。", "rationale": "電波は区別なく放射されますが、障害物の影響を受けます。", "isCorrect": false},
+                    {"text": "衛星が非常に高い上空にあるため、地上に障害物があっても衛星を見通せる場所であれば通信できるから。", "rationale": "静止衛星は上空約36,000kmにあるため、広い範囲をカバーでき、地上の障害物（山など）の影響を受けにくいです。", "isCorrect": true},
+                    {"text": "山間部や離島には強力な中継局が（衛星とは別に）多数設置されているから。", "rationale": "衛星通信の利点は、そのような地上の中継局が不要（または少なくてもよい）な点にあります。", "isCorrect": false},
+                    {"text": "山間部や離島の通信は、静止衛星ではなく低軌道衛星でしか行われないから。", "rationale": "静止衛星でも十分に可能です。BS放送などがその例です。", "isCorrect": false}
+                ],
+                "hint": "衛星はどこにありますか？ 地上のアンテナとの間に何がなければ通信できるでしょうか。"
+            },
+            {
+                "questionNumber": 20,
+                "question": "演習問題にあった「各送信地球局は、...自局に割り当てられた時間幅内に収まるよう自局の信号を分割して断続的に...送出し、...受信地球局は、...自局に割り当てられた時間幅内から自局向けの信号を抜き出す」方式はどれですか？",
+                "answerOptions": [
+                    {"text": "FDMA", "rationale": "FDMAは「周波数」を割り当てます。", "isCorrect": false},
+                    {"text": "TDMA", "rationale": "「時間幅（タイムスロット）」に信号を分割して割り当てるのは、TDMA（時分割多元接続）の特徴です。", "isCorrect": true},
+                    {"text": "CDMA", "rationale": "CDMAは「符号」を割り当てます。", "isCorrect": false},
+                    {"text": "プリアサイメント", "rationale": "プリアサイメントは回線の割り当て方式（固定割り当て）の一つですが、多元接続の物理的な方式（FDMA, TDMA, CDMA）とは別の分類です。", "isCorrect": false}
+                ],
+                "hint": "問題文のキーワード「時間幅」や「断続的に（時間を区切って）」に着目してください。"
+            },
+            {
+                "questionNumber": 21,
+                "question": "トランスポンダの主な機能として、適切でないものはどれですか？",
+                "answerOptions": [
+                    {"text": "地球局からの電波を受信する。", "rationale": "これはトランスポンダの最初の動作です。", "isCorrect": false},
+                    {"text": "受信した電波の周波数を変換する。", "rationale": "アップリンクとダウンリンクで周波数を変えるため、周波数変換を行います。", "isCorrect": false},
+                    {"text": "信号を増幅する。", "rationale": "長距離を伝送するために、受信した微弱な電波を増幅して送り返します。", "isCorrect": false},
+                    {"text": "衛星の軌道を計算し、自動で修正する。", "rationale": "軌道制御は衛星の別のシステム（姿勢制御系など）が担います。トランスポンダは「通信中継器」です。", "isCorrect": true}
+                ],
+                "hint": "トランスポンダは「通信」のための中継器です。その役割に含まれないものを探してください。"
+            },
+            {
+                "questionNumber": 22,
+                "question": "TDMA方式の「たとえ」として、資料で使われていたのはどれですか？",
+                "answerOptions": [
+                    {"text": "ラジオのチャンネル", "rationale": "これは周波数を分けるFDMAの例えです。", "isCorrect": false},
+                    {"text": "一本のマイクを順番に使う", "rationale": "同じマイク（周波数）を、時間を区切って順番に使うイメージがTDMAに適しています。", "isCorrect": true},
+                    {"text": "騒がしい教室で違う言語で話す", "rationale": "これは言語（符号）で聞き分けるCDMAの例えです。", "isCorrect": false},
+                    {"text": "山奥で迷子になったビーコン", "rationale": "これはトランスポンダ（応答機）の動作原理の例えです。", "isCorrect": false}
+                ],
+                "hint": "TDMAの「T」はTime（時間）です。時間に関係する例えを選びましょう。"
+            },
+            {
+                "questionNumber": 23,
+                "question": "CDMA方式の「たとえ」として、資料で使われていたのはどれですか？",
+                "answerOptions": [
+                    {"text": "ラジオのチャンネル", "rationale": "これは周波数を分けるFDMAの例えです。", "isCorrect": false},
+                    {"text": "一本のマイクを順番に使う", "rationale": "これは時間を分けるTDMAの例えです。", "isCorrect": false},
+                    {"text": "騒がしい教室で違う言語（符号）で話す", "rationale": "同じ空間・時間でも、言語（符号）が分かれば聞き分けられる、というCDMAの原理の例えです。", "isCorrect": true},
+                    {"text": "ETCゲート", "rationale": "これはトランスポンダ（応答機）が使われている場所の例です。", "isCorrect": false}
+                ],
+                "hint": "CDMAの「C」はCode（符号）です。符号に関係する例えを選びましょう。"
+            },
+            {
+                "questionNumber": 24,
+                "question": "FDMA方式の「たとえ」として、資料で使われていたのはどれですか？",
+                "answerOptions": [
+                    {"text": "ラジオのチャンネル", "rationale": "ラジオはチャンネル（周波数）ごとに放送局が分かれているため、FDMAの例えに適しています。", "isCorrect": true},
+                    {"text": "一本のマイクを順番に使う", "rationale": "これは時間を分けるTDMAの例えです。", "isCorrect": false},
+                    {"text": "騒がしい教室で違う言語で話す", "rationale": "これは符号で聞き分けるCDMAの例えです。", "isCorrect": false},
+                    {"text": "捜索隊のビーコン", "rationale": "これはトランスポンダ（応答機）の動作原理の例えです。", "isCorrect": false}
+                ],
+                "hint": "FDMAの「F」はFrequency（周波数）です。周波数に関係する例えを選びましょう。"
+            },
+            {
+                "questionNumber": 25,
+                "question": "静止衛星は、地球の [____] 上空、約36,000kmに位置しています。",
+                "answerOptions": [
+                    {"text": "赤道", "rationale": "赤道上空の軌道でなければ、地球の自転と同期しても南北に動いて見えてしまい、「静止」しません。", "isCorrect": true},
+                    {"text": "北極", "rationale": "北極上空で静止することは、地球の自転軸上となり、軌道力学的に不可能です。", "isCorrect": false},
+                    {"text": "南極", "rationale": "南極上空で静止することも、地球の自転軸上となり、軌道力学的に不可能です。", "isCorrect": false},
+                    {"text": "日本", "rationale": "日本は中緯度にあるため、その真上で静止することはできません。静止衛星は必ず赤道上空にあります（日本からは南の空に見えます）。", "isCorrect": false}
+                ],
+                "hint": "静止衛星は地球の自転軸に対してどのような位置関係にある軌道を回っているでしょうか。"
+            },
+            {
+                "questionNumber": 26,
+                "question": "アナログ通信時代から使われている、最もシンプルな多元接続方式はどれですか？",
+                "answerOptions": [
+                    {"text": "FDMA", "rationale": "資料にも「アナログ通信時代に使われていた方式」として紹介されています。", "isCorrect": true},
+                    {"text": "TDMA", "rationale": "TDMAはデジタル通信に適した方式として登場しました。", "isCorrect": false},
+                    {"text": "CDMA", "rationale": "CDMAはさらに進化したデジタル技術で、符号（コード）処理を必要とします。", "isCorrect": false},
+                    {"text": "OFDMA", "rationale": "OFDMAはFDMAをさらに発展させたデジタル変調方式で、資料の最後にも名前だけ紹介されています。", "isCorrect": false}
+                ],
+                "hint": "多元接続方式の時系列（アナログ→デジタル）を思い出してください。"
+            },
+            {
+                "questionNumber": 27,
+                "question": "「1本の搬送波周波数を複数のユーザが共有し、各ユーザは自分の持ち時間のみ通信を行う方式」は [____] です。",
+                "answerOptions": [
+                    {"text": "FDMA", "rationale": "FDMAは周波数を分割するため、1本の周波数を共有しません（占有します）。", "isCorrect": false},
+                    {"text": "TDMA", "rationale": "「自分の持ち時間のみ通信を行う」という記述が、時分割（Time Division）の特徴と一致します。", "isCorrect": true},
+                    {"text": "CDMA", "rationale": "CDMAは「符号」で区別し、時間は共有して同時に通信します。", "isCorrect": false},
+                    {"text": "プリアサイメント", "rationale": "これは回線の割り当て方式（固定）を指し、物理的な多元接続方式（時分割、周波数分割など）とは異なります。", "isCorrect": false}
+                ],
+                "hint": "キーワードは「自分の持ち時間」です。"
+            },
+            {
+                "questionNumber": 28,
+                "question": "CDMA方式の特徴として、資料で挙げられているものはどれですか？",
+                "answerOptions": [
+                    {"text": "シンプルで安定しているが、効率はやや低い。", "rationale": "これはFDMA（アナログ時代）の特徴として挙げられています。", "isCorrect": false},
+                    {"text": "セキュリティが高く、通信が混ざりにくい（秘匿性が高い）。", "rationale": "受信者が送信者と同一の符号を持っていないと解読できないため、秘匿性が高いとされています。", "isCorrect": true},
+                    {"text": "アナログ通信にしか使えない。", "rationale": "CDMAは高度なデジタル信号処理技術です。", "isCorrect": false},
+                    {"text": "1ユーザーが通信を終了するまで周波数を占有する。", "rationale": "これはFDMA（のサブキャリア）に関する説明です。", "isCorrect": false}
+                ],
+                "hint": "符号（コード）を知らないと解読できない、という点から連想される特徴はどれでしょうか。"
+            },
+            {
+                "questionNumber": 29,
+                "question": "衛星通信では、なぜアップリンクとダウンリンクで周波数を変える必要があるのですか？",
+                "answerOptions": [
+                    {"text": "法律でそう決まっているから。", "rationale": "法律（電波法）で周波数の利用は定められていますが、技術的な必要性があってそのように定められています。", "isCorrect": false},
+                    {"text": "衛星が受信（アップリンク）する電波と、送信（ダウンリンク）する電波が干渉（混信）するのを防ぐため。", "rationale": "トランスポンダは電波を受け（受信）ながら同時に電波を送って（送信）います。同じ周波数だと、自分の送った強い電波が受信側に入り込み、通信ができなくなるためです。", "isCorrect": true},
+                    {"text": "その方が通信速度が速くなるから。", "rationale": "周波数を変えること自体が、速度を直接的に速くする理由ではありません。", "isCorrect": false},
+                    {"text": "地球の自転の影響を補正するため。", "rationale": "ドップラー効果などの影響はありますが、周波数を変える主な理由ではありません。", "isCorrect": false}
+                ],
+                "hint": "もし自分が話す（送信）声と、相手の話を聞く（受信）耳が、同じ周波数（音の高さ）だったらどうなるか想像してみてください。"
+            },
+            {
+                "questionNumber": 30,
+                "question": "トランスポンダが使われている場所として、資料で人工衛星以外に挙げられていた例は何ですか？",
+                "answerOptions": [
+                    {"text": "携帯電話 (4G, 5G)", "rationale": "携帯電話は多元接続（CDMAなど）の技術を使っていますが、トランスポンダの例としては挙げられていません。", "isCorrect": false},
+                    {"text": "ラジオ", "rationale": "ラジオはFDMAの例えとして使われました。", "isCorrect": false},
+                    {"text": "ETC (自動料金収受システム)", "rationale": "ETC車載器がゲートからの電波に応答して（送り返して）情報をやり取りする仕組みが、トランスポンダの一種として紹介されています。", "isCorrect": true},
+                    {"text": "GPS", "rationale": "GPS衛星は情報を地球に送っていますが、トランスポンダ（応答機）の例としては挙げられていません（GPS受信機は電波を返すわけではない）。", "isCorrect": false}
+                ],
+                "hint": "車に搭載されていて、料金所を通過するときに使う装置です。"
+            }
+        ];
+
+        /**
+         * 解答・解説エリアの表示をトグルする関数
+         * @param {HTMLElement} button - クリックされたボタン要素
+         * @param {string} rationaleId - 表示/非表示を切り替える解説エリアのID
+         * @param {string} answerId - 正解の選択肢のID
+         */
+        function toggleAnswer(button, rationaleId, answerId) {
+            const rationaleEl = document.getElementById(rationaleId);
+            const answerEl = document.getElementById(answerId);
+            
+            const isHidden = rationaleEl.classList.contains('hidden');
+
+            if (isHidden) {
+                // 表示する
+                rationaleEl.classList.remove('hidden');
+                rationaleEl.style.maxHeight = rationaleEl.scrollHeight + 'px';
+                if (answerEl) {
+                    answerEl.classList.add('bg-blue-100', 'font-bold');
+                }
+                button.textContent = '解答・解説を隠す';
+                button.classList.replace('bg-blue-600', 'bg-gray-600');
+                button.classList.replace('hover:bg-blue-700', 'hover:bg-gray-700');
+            } else {
+                // 隠す
+                rationaleEl.style.maxHeight = '0px';
+                // トランジション終了後に hidden を追加
+                setTimeout(() => {
+                    rationaleEl.classList.add('hidden');
+                }, 300); // transition duration
+                
+                if (answerEl) {
+                    answerEl.classList.remove('bg-blue-100', 'font-bold');
+                }
+                button.textContent = '解答・解説を表示';
+                button.classList.replace('bg-gray-600', 'bg-blue-600');
+                button.classList.replace('hover:bg-gray-700', 'hover:bg-blue-700');
+            }
+        }
+
+        /**
+         * ページ読み込み時に問題を描画する関数
+         */
+        function renderQuestions() {
+            const questionListEl = document.getElementById('question-list');
+            if (!questionListEl) return;
+
+            let html = '';
+            practiceQuestions.forEach((q, index) => {
+                const questionId = `q${q.questionNumber}`;
+                const rationaleId = `r${q.questionNumber}`;
+                let answerId = '';
+                
+                const optionsHtml = q.answerOptions.map((opt, optIndex) => {
+                    const optionId = `${questionId}-opt${optIndex}`;
+                    if (opt.isCorrect) {
+                        answerId = optionId; // 正解のIDを保存
+                    }
+                    return `
+                        <div id="${optionId}" class="p-3 rounded-md transition-colors duration-200">
+                            ${String.fromCharCode(97 + optIndex)}) ${opt.text}
+                        </div>
+                    `;
+                }).join('');
+
+                html += `
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="text-lg font-bold mb-4">
+                            <span class="bg-blue-800 text-white rounded-full px-3 py-1 mr-2">${q.questionNumber}</span>
+                            ${q.question}
+                        </h3>
+                        <div class="space-y-2 mb-4">
+                            ${optionsHtml}
+                        </div>
+                        
+                        <button 
+                            onclick="toggleAnswer(this, '${rationaleId}', '${answerId}')"
+                            class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors duration-200">
+                            解答・解説を表示
+                        </button>
+                        
+                        <div id="${rationaleId}" class="rationale hidden mt-4 p-4 bg-gray-50 border-l-4 border-blue-500 rounded-r-md" style="max-height: 0px;">
+                            <p class="font-bold text-blue-700">【正解の選択肢】</p>
+                            <p class->${q.answerOptions.find(opt => opt.isCorrect).text}</p>
+                            <p class="font-bold text-gray-700 mt-3">【解説】</p>
+                            <p>${q.answerOptions.find(opt => opt.isCorrect).rationale}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            questionListEl.innerHTML = html;
+        }
+
+        // DOMが読み込まれたら問題を描画
+        document.addEventListener('DOMContentLoaded', renderQuestions);
+    </script>
+</body>
+</html>

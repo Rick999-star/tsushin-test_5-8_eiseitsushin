@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>実力テスト 第1回 (20問) | 衛星通信 学習サイト</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        /* 正解・不正解の枠線 */
+        .correct {
+            border-color: #10B981; /* green-500 */
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+        }
+        .incorrect {
+            border-color: #EF4444; /* red-500 */
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl">
+        <header class="text-center mb-10">
+            <h1 class="text-3xl font-bold text-green-800">実力テスト 第1回 (20問)</h1>
+            <p class="text-gray-600 mt-2">すべての問題に解答した後、「採点する」ボタンを押してください。</p>
+        </header>
+
+        <!-- スコア表示エリア -->
+        <div id="score-display" class="hidden text-center mb-8 p-6 bg-white rounded-lg shadow-lg">
+            <h2 class="text-2xl font-bold text-gray-800">採点結果</h2>
+            <p id="score-text" class="text-4xl font-bold text-green-600 mt-2"></p>
+        </div>
+
+        <!-- 問題リストがここに挿入されます -->
+        <main id="question-list" class="space-y-6">
+            <!-- JSによって問題が挿入される -->
+        </main>
+
+        <div class="text-center mt-10">
+            <button id="grade-button" onclick="gradeTest()" class="bg-green-600 text-white text-xl font-bold px-10 py-4 rounded-lg shadow-lg hover:bg-green-700 transition duration-300">
+                採点する
+            </button>
+        </div>
+
+        <footer class="text-center mt-12">
+            <a href="index.html" class="text-blue-600 hover:underline">&laquo; トップページに戻る</a>
+        </footer>
+    </div>
+
+    <script>
+        // 実力テスト 第1回 データ
+        const test1Questions = [
+            {
+                "questionNumber": 1,
+                "question": "静止衛星に関する記述として、適当でないもの（間違っているもの）はどれですか？",
+                "answerOptions": [
+                    {"text": "赤道上空およそ36,000kmの円軌道上にある。", "isCorrect": false},
+                    {"text": "地球の自転と全く同じ周期（約24時間）で地球を周回している。", "isCorrect": false},
+                    {"text": "静止衛星を1機配置すれば、地球上の大部分を対象とする通信網を構築できる。", "isCorrect": true},
+                    {"text": "衛星が見通せる場所であれば、山間部や離島などでも通信可能である。", "isCorrect": false}
+                ]
+            },
+            {
+                "questionNumber": 2,
+                "question": "衛星通信の多元接続方式で、アナログ時代から使われ、周波数を分割する方式 [A] と、デジタル時代に適し、時間を分割する方式 [B] の正しい組み合わせはどれですか？",
+                "answerOptions": [
+                    {"text": "A: TDMA, B: FDMA", "isCorrect": false},
+                    {"text": "A: FDMA, B: TDMA", "isCorrect": true},
+                    {"text": "A: CDMA, B: FDMA", "isCorrect": false},
+                    {"text": "A: FDMA, B: CDMA", "isCorrect": false}
+                ]
+            },
+            {
+                "questionNumber": 3,
+                "question": "衛星通信の周波数について、一般的にアップリンク（地球→衛星）の方がダウンリンク（衛星→地球）より高い周波数が使われる理由として、最も適切なものはどれですか？",
+                "answerOptions": [
+                    {"text": "高い周波数の方が、衛星に搭載された小さなアンテナでも受信しやすいため。", "isCorrect": false},
+                    {"text": "高い周波数の方が、通信速度が必ず速くなるため。", "isCorrect": false},
+                    {"text": "衛星局は電力が限られるため、減衰が少なくより遠方まで届きやすい「低い周波数」をダウンリンク（送信）に使った方が効率的だから。", "isCorrect": true},
+                    {"text": "低い周波数だと、地球の電離層を通過できないため。", "isCorrect": false}
+                ]
+            },
+            {
+                "questionNumber": 4,
+                "question": "地球局からの電波を受け、周波数を変換して増幅し、再び地球局に送り返す中継器は [____] と呼ばれる。",
+                "answerOptions": [
+                    {"text": "トランスポンダ", "isCorrect": true},
+                    {"text": "トランスフォーマー", "isCorrect": false},
+                    {"text": "トランジスタ", "isCorrect": false},
+                    {"text": "トランスミッター", "isCorrect": false}
+                ]
+            },
+            {
+                "questionNumber": 5,
+                "question": "（Q5は記入式に変更されます）",
+                "answerOptions": [ {"text": "静止軌道上に3機の衛星を配置すれば...", "isCorrect": true} ] // 採点用の正解データを保持
+            },
+            {
+                "questionNumber": 6,
+                "question": "多元接続方式のうち、同じ周波数・同じ時間に複数の人が通信しても、それぞれ異なる「符号」を使って信号を区別する方式を [____] と呼ぶ。",
+                "answerOptions": [
+                    {"text": "FDMA", "isCorrect": false},
+                    {"text": "TDMA", "isCorrect": false},
+                    {"text": "CDMA", "isCorrect": true},
+                    {"text": "OFDMA", "isCorrect": false}
+                ]
+            },
+            {
+                "questionNumber": 7,
+                "question": "「1本の回線を複数の端末で共有する技術」の総称は何ですか？",
+                "answerOptions": [
+                    {"text": "トランスポンダ", "isCorrect": false},
+                    {"text": "ダウンリンク", "isCorrect": false},
+                    {"text": "多元接続", "isCorrect": true},
+                    {"text": "静止軌道", "isCorrect": false}
+                ]
+            },
+            {
+                "questionNumber": 8,
+                "question": "TDMA方式に関する記述として、適当なものはどれですか？",
+                "answerOptions": [
+                    {"text": "日本語名は「周波数分割多元接続」である。", "isCorrect": false},
+                    {"text": "1本の搬送波周波数を複数のユーザーが共有し、各ユーザーは自分の持ち時間のみ通信を行う。", "isCorrect": true},
+                    {"text": "アナログ通信時代から使われているシンプルな方式である。", "isCorrect": false},
+                    {"text": "受信者が送信者と同一の符号を持っていないと解読できない。", "isCorrect": false}
+                ]
+            },
+            {
+                "questionNumber": 9,
+                "question": "静止衛星通信の利点として、適当でないもの（間違っているもの）はどれですか？",
+                "answerOptions": [
+                    {"text": "地上インフラの整備が困難な山間部や離島でも通信できる。", "isCorrect": false},
+                    {"text": "1つの衛星で非常に広い範囲（地球の約1/3）をカバーできる。", "isCorrect": false},
+                    {"text": "地上局のアンテナを衛星に追尾させる必要が（ほぼ）ない。", "isCorrect": false},
+                    {"text": "地上回線（光ファイバーなど）と比べて、通信遅延が非常に小さい。", "isCorrect": true}
+                ]
+            },
+            {
+                "questionNumber": 10,
+                "question": "（Q10は記入式に変更されます）",
+                "answerOptions": [ {"text": "地球局から衛星へ", "isCorrect": true} ]
+            },
+            {
+                "questionNumber": 11,
+                "question": "CDMA方式の日本語名として、正しいものはどれですか？",
+                "answerOptions": [
+                    {"text": "周波数分割多元接続", "isCorrect": false},
+                    {"text": "時分割多元接続", "isCorrect": false},
+                    {"text": "符号分割多元接続", "isCorrect": true},
+                    {"text": "直交周波数分割多元接続", "isCorrect": false}
+                ]
+            },
+            {
+                "questionNumber": 12,
+                "question": "FDMA方式の「たとえ」として、資料で使われていたのはどれですか？",
+                "answerOptions": [
+                    {"text": "ラジオのチャンネル", "isCorrect": true},
+                    {"text": "一本のマイクを順番に使う", "isCorrect": false},
+                    {"text": "騒がしい教室で違う言語で話す", "isCorrect": false},
+                    {"text": "ETCゲート", "isCorrect": false}
+                ]
+            },
+            {
+                "questionNumber": 13,
+                "question": "静止衛星が通信に適さない（または困難な）地域はどこですか？",
+                "answerOptions": [
+                    {"text": "赤道直下の国々", "isCorrect": false},
+                    {"text": "北極・南極付近の（高緯度）地域", "isCorrect": true},
+                    {"text": "広大な砂漠地帯", "isCorrect": false},
+                    {"text": "太平洋上の離島", "isCorrect": false}
+                ]
+            },
+            {
+                "questionNumber": 14,
+                "question": "トランスポンダが搭載されている身近な例として、資料で挙げられていたのはどれですか？",
+                "answerOptions": [
+                    {"text": "テレビのリモコン", "isCorrect": false},
+                    {"text": "GPS受信機", "isCorrect": false},
+                    {"text": "ETC車載器", "isCorrect": true},
+                    {"text": "AM/FMラジオ", "isCorrect": false}
+                ]
+            },
+            {
+                "questionNumber": 15,
+                "question": "（Q15は記入式に変更されます）",
+                "answerOptions": [ {"text": "FDMA → TDMA → CDMA", "isCorrect": true} ]
+            },
+            {
+                "questionNumber": 16,
+                "question": "静止衛星の公転周期は約 [____] 時間です。",
+                "answerOptions": [
+                    {"text": "1.5時間（約90分）", "isCorrect": false},
+                    {"text": "12時間", "isCorrect": false},
+                    {"text": "24時間", "isCorrect": true},
+                    {"text": "365日", "isCorrect": false}
+                ]
+            },
+            {
+                "questionNumber": 17,
+                "question": "「電波の窓」（1-10GHz）が宇宙通信に利用されやすい理由として、適当でないもの（間違っているもの）はどれですか？",
+                "answerOptions": [
+                    {"text": "大気による減衰が少ないから。", "isCorrect": false},
+                    {"text": "宇宙からの雑音が低いから。", "isCorrect": false},
+                    {"text": "電離層で反射されにくいから。", "isCorrect": false},
+                    {"text": "現代の衛星通信で最も多く使われている周波数帯だから。", "isCorrect": true}
+                ]
+            },
+            {
+                "questionNumber": 18,
+                "question": "トランスポンダの機能として、資料で説明されているもの（3つ）の組み合わせとして正しいのはどれですか？",
+                "answerOptions": [
+                    {"text": "受信、周波数変換、増幅", "isCorrect": true},
+                    {"text": "受信、符号化、軌道制御", "isCorrect": false},
+                    {"text": "増幅、多元接続、電源供給", "isCorrect": false},
+                    {"text": "周波数変換、復調、アンテナ制御", "isCorrect": false}
+                ]
+            },
+            {
+                "questionNumber": 19,
+                "question": "CDMA方式の特徴として、資料で挙げられている「秘匿性が高い」とは、どういうことですか？",
+                "answerOptions": [
+                    {"text": "通信速度が非常に速いこと。", "isCorrect": false},
+                    {"text": "同じ周波数や時間を使っていても、同じ符号（コード）を持たないと解読できないこと。", "isCorrect": true},
+                    {"text": "アナログ通信でしか使えないこと。", "isCorrect": false},
+                    {"text": "電波が遠くまで届きやすいこと。", "isCorrect": false}
+                ]
+            },
+            {
+                "questionNumber": 20,
+                "question": "（Q20は記入式に変更されます）",
+                "answerOptions": [ {"text": "通信に遅延が発生すること。", "isCorrect": true} ]
+            }
+        ];
+
+        // 記入式問題の定義
+        const fillInQuestions = {
+            5: { 
+                questionText: "静止軌道上に最低何機の衛星を配置すれば、北極・南極付近を除く地球上の大部分をカバーできるか？（数字で答えよ）",
+                keywords: ["3", "三"], 
+                matchType: "OR" // "3" または "三" のどちらか
+            },
+            10: { 
+                questionText: "どの方向の通信経路を「アップリンク」と呼ぶか？（「AからBへ」の形式で答えよ）",
+                keywords: ["地球から衛星", "地球局から衛星", "地上から衛星"], 
+                matchType: "OR" // いずれかを含む
+            },
+            15: { 
+                questionText: "多元接続方式の発展の時系列（アナログ→デジタル→現代）を、資料で説明されている順に「A→B→C」の形式で答えよ。",
+                keywords: ["FDMA", "TDMA", "CDMA"], 
+                matchType: "AND" // 3つすべて含む
+            },
+            20: { 
+                questionText: "静止衛星通信の主な欠点（デメリット）を1つ答えよ。",
+                keywords: ["遅延"], 
+                matchType: "OR" // "遅延" を含む
+            }
+        };
+
+        /**
+         * ページ読み込み時に問題を描画する関数
+         */
+        function renderTestQuestions() {
+            const questionListEl = document.getElementById('question-list');
+            if (!questionListEl) return;
+
+            let html = '';
+            test1Questions.forEach((q, index) => {
+                const questionId = `q${q.questionNumber}`;
+                const isFillIn = fillInQuestions.hasOwnProperty(q.questionNumber);
+                
+                let questionBodyHtml = '';
+
+                if (isFillIn) {
+                    // 記入式問題
+                    const fillInData = fillInQuestions[q.questionNumber];
+                    // 元の4択の正解テキストをヒントとして内部データに保持（採点時に使用）
+                    const correctAnswerText = q.answerOptions.find(opt => opt.isCorrect).text;
+                    
+                    questionBodyHtml = `
+                        <h3 class="text-lg font-bold mb-4">
+                            <span class="bg-green-800 text-white rounded-full px-3 py-1 mr-2">${q.questionNumber}</span>
+                            ${fillInData.questionText}
+                        </h3>
+                        <input type="text"
+                               id="${questionId}-input"
+                               class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                               placeholder="解答を入力してください"
+                               data-keywords="${fillInData.keywords.join(',')}"
+                               data-match-type="${fillInData.matchType}"
+                               data-correct-answer="${correctAnswerText}">
+                    `;
+                } else {
+                    // 4択問題
+                    const optionsHtml = q.answerOptions.map((opt, optIndex) => {
+                        return `
+                            <label class="block p-3 rounded-md transition-colors duration-200 hover:bg-gray-50 cursor-pointer">
+                                <input type="radio" 
+                                       name="${questionId}" 
+                                       value="${opt.isCorrect}" 
+                                       class="mr-3 text-green-600 focus:ring-green-500">
+                                ${opt.text}
+                            </label>
+                        `;
+                    }).join('');
+
+                    questionBodyHtml = `
+                        <h3 class="text-lg font-bold mb-4">
+                            <span class="bg-green-800 text-white rounded-full px-3 py-1 mr-2">${q.questionNumber}</span>
+                            ${q.question}
+                        </h3>
+                        <div class="space-y-2">
+                            ${optionsHtml}
+                        </div>
+                    `;
+                }
+
+                html += `
+                    <div id="${questionId}-card" class="bg-white p-6 rounded-lg shadow-md border-2 border-transparent transition-all duration-300">
+                        ${questionBodyHtml}
+                        <!-- 採点結果表示エリア -->
+                        <div id="${questionId}-result" class="hidden mt-4 p-3 bg-gray-50 rounded-md"></div>
+                    </div>
+                `;
+            });
+
+            questionListEl.innerHTML = html;
+        }
+
+        /**
+         * 採点する関数
+         */
+        function gradeTest() {
+            let score = 0;
+            const totalQuestions = test1Questions.length;
+
+            test1Questions.forEach(q => {
+                const qNum = q.questionNumber;
+                const cardEl = document.getElementById(`q${qNum}-card`);
+                const resultEl = document.getElementById(`q${qNum}-result`);
+                let isCorrect = false;
+                let correctAnswerDisplay = '';
+
+                const isFillIn = fillInQuestions.hasOwnProperty(qNum);
+
+                if (isFillIn) {
+                    // 記入式の採点
+                    const inputEl = document.getElementById(`q${qNum}-input`);
+                    const userInput = inputEl.value.toLowerCase().trim(); // ユーザー入力を小文字化・トリム
+                    const keywords = inputEl.dataset.keywords.split(',').map(kw => kw.toLowerCase());
+                    const matchType = inputEl.dataset.matchType;
+                    correctAnswerDisplay = inputEl.dataset.correctAnswer; // 元の4択の正解文言
+
+                    if (matchType === "AND") {
+                        isCorrect = keywords.every(kw => userInput.includes(kw));
+                    } else { // OR (default)
+                        isCorrect = keywords.some(kw => userInput.includes(kw));
+                    }
+                    
+                    resultEl.innerHTML = `<span class="font-bold">正解キーワード:</span> ${inputEl.dataset.keywords}`; // キーワードを表示
+
+                } else {
+                    // 4択の採点
+                    const selectedOption = document.querySelector(`input[name="q${qNum}"]:checked`);
+                    correctAnswerDisplay = q.answerOptions.find(opt => opt.isCorrect).text;
+
+                    if (selectedOption && selectedOption.value === "true") {
+                        isCorrect = true;
+                    }
+                    
+                    resultEl.innerHTML = `<span class="font-bold">正解:</span> ${correctAnswerDisplay}`;
+                }
+
+                // スコア加算とUI変更
+                if (isCorrect) {
+                    score++;
+                    cardEl.classList.add('correct');
+                    cardEl.classList.remove('incorrect');
+                } else {
+                    cardEl.classList.add('incorrect');
+                    cardEl.classList.remove('correct');
+                }
+                resultEl.classList.remove('hidden');
+            });
+
+            // 合計スコア表示
+            const scoreDisplayEl = document.getElementById('score-display');
+            const scoreTextEl = document.getElementById('score-text');
+            scoreTextEl.textContent = `${score} / ${totalQuestions} 点`;
+            scoreDisplayEl.classList.remove('hidden');
+
+            // 採点ボタンを非表示
+            document.getElementById('grade-button').style.display = 'none';
+
+            // ページ上部のスコア表示位置にスクロール
+            scoreDisplayEl.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // DOMが読み込まれたら問題を描画
+        document.addEventListener('DOMContentLoaded', renderTestQuestions);
+    </script>
+</body>
+</html>
